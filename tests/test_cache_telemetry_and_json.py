@@ -1,3 +1,4 @@
+import os
 import pytest
 from fastapi.testclient import TestClient
 from backend.main import app, init_db, TenantQueryResponse
@@ -5,12 +6,13 @@ from backend.main import app, init_db, TenantQueryResponse
 client = TestClient(app)
 
 def setup_module(module):
+    os.environ.pop("DATABASE_URL", None)
     init_db()
 
 def test_cache_hit_token_telemetry():
     payload = {
-        "tenant_id": "agentpress",
-        "query": "vector knowledge index telemetry"
+        "tenant_id": "funnelkit_core",
+        "query": "Token Cost Compression & Semantic Caching"
     }
 
     # First request: populates cache (cache miss or partial hit)
@@ -32,8 +34,8 @@ def test_cache_hit_token_telemetry():
 
 def test_structured_json_output_enforcement():
     payload = {
-        "tenant_id": "timple_ai",
-        "query": "enterprise resource optimization"
+        "tenant_id": "funnelkit_core",
+        "query": "Enterprise Security & Multi-Tenant Data Isolation"
     }
     response = client.post("/v1/retrieve", json=payload)
     assert response.status_code == 200
@@ -41,7 +43,7 @@ def test_structured_json_output_enforcement():
 
     # Enforce strict Pydantic schema validation contract
     validated_response = TenantQueryResponse.model_validate(data)
-    assert validated_response.resolved_tenant == "timple_ai"
+    assert validated_response.resolved_tenant == "funnelkit_core"
     assert isinstance(validated_response.answer, str)
     assert len(validated_response.answer) > 0
     assert isinstance(validated_response.synthesized_answer, str)
